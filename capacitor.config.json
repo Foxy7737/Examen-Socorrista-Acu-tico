@@ -1,0 +1,8 @@
+{
+  "appId": "com.miempresa.examensocorristaacuatico",
+  "appName": "Examen Socorrista Acuático",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#db7500"
+  }
+}

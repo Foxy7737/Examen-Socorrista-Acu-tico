@@ -1,0 +1,61 @@
+Examen Socorrista Acuático — Proyecto Android (Capacitor)
+=============================================================
+
+Tu web está en la carpeta www/. Este proyecto la convierte en una app Android nativa
+(paquete com.miempresa.examensocorristaacuatico, versión 1.0.0).
+
+────────────────────────────────────────────────────────────────────
+OPCIÓN A · Obtener el APK con GitHub (sin instalar nada en tu PC)
+────────────────────────────────────────────────────────────────────
+1. Crea una cuenta gratis en https://github.com y un repositorio nuevo (New repository).
+2. Descomprime este .zip y sube TODO su contenido al repositorio
+   ("Add file" → "Upload files" y arrastra los archivos y carpetas).
+   IMPORTANTE: la carpeta .github está oculta. Si no se sube, créala a mano:
+   "Add file" → "Create new file", escribe como nombre
+       .github/workflows/build-apk.yml
+   y pega dentro el contenido del archivo build-apk.yml de este .zip.
+3. Abre la pestaña "Actions" del repositorio. Verás "Compilar APK" en marcha (≈5 min).
+4. Cuando tenga el ✔ verde, entra en la ejecución y, abajo en "Artifacts",
+   descarga "examensocorristaacuatico-apk". Dentro está app-debug.apk.
+5. Pasa el APK al móvil, ábrelo y permite "Instalar apps de origen desconocido".
+
+Cada vez que cambies algo en www/ y lo subas, GitHub genera un APK nuevo.
+
+────────────────────────────────────────────────────────────────────
+OPCIÓN B · Compilar en tu ordenador
+────────────────────────────────────────────────────────────────────
+Requisitos: Node.js 20 o superior (https://nodejs.org) y Android Studio
+(https://developer.android.com/studio).
+
+En una terminal dentro de esta carpeta:
+    npm install
+    npx cap add android
+    npx capacitor-assets generate --android     (crea los iconos desde assets/)
+    npx cap sync android
+    npx cap open android
+
+Se abre Android Studio. Para crear el APK: menú Build → Build App Bundle(s) / APK(s)
+→ Build APK(s). O conecta tu móvil por USB y pulsa ▶ Run.
+
+Al cambiar tu web: edita www/ y ejecuta  npx cap sync android
+
+────────────────────────────────────────────────────────────────────
+PUBLICAR EN GOOGLE PLAY
+────────────────────────────────────────────────────────────────────
+Google Play necesita un paquete firmado (.aab). En Android Studio:
+Build → Generate Signed Bundle / APK… → Android App Bundle. Guarda bien la
+clave (keystore): la necesitarás para todas las actualizaciones.
+
+────────────────────────────────────────────────────────────────────
+IPHONE (opcional)
+────────────────────────────────────────────────────────────────────
+Requiere un Mac con Xcode:
+    npm install @capacitor/ios
+    npx cap add ios
+    npx cap open ios
+
+NOTAS
+- El APK de la opción A es de depuración (debug): sirve para instalar y probar,
+  no para Google Play.
+- Si tu web carga recursos de internet (CDN, APIs), la app necesitará conexión
+  para esas partes.

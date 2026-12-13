@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="theme-color" content="#d86303">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen Socorrista Acuático</title>
+<meta name="claude:search" content="Examen tipo test de Socorrista Acuático con más de cien preguntas sobre salvamento, materiales de rescate, vigilancia, primeros auxilios y RCP. Cada intento elige preguntas al azar y baraja las respuestas, con corrección inmediata y repaso de fallos. Cuestionario de autoevaluación en naranja y blanco.">
+<style>
+:root{--o:#e0661b;--o2:#f3a03a;--bg:#f6f4f1;--card:#fff;--tx:#222;--mut:#6b6b6b;--ok:#1f9d55;--ko:#d23b3b;--bd:#e4e0da}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17150f;--card:#221f19;--tx:#eee;--mut:#a9a39a;--bd:#3a352d}}
+:root[data-theme=dark]{--bg:#17150f;--card:#221f19;--tx:#eee;--mut:#a9a39a;--bd:#3a352d}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.6rem;margin:.2em 0;color:var(--o);letter-spacing:-.5px}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:600;cursor:pointer;background:var(--o);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:transparent;color:var(--o);border:2px solid var(--o)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{border:2px solid var(--bd);background:transparent;color:var(--tx);border-radius:999px;padding:8px 14px;font-size:.95rem;cursor:pointer}
+.chip.on{border-color:var(--o);background:var(--o);color:#fff}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mut)}
+.tema{display:inline-block;font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--o);letter-spacing:.5px;margin-bottom:6px}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 14px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:transparent;color:var(--tx);border:2px solid var(--bd);border-radius:10px;padding:12px;margin:8px 0;font-size:1rem;cursor:pointer}
+.opt b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--bd);display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.opt:hover:not(:disabled){border-color:var(--o2)}
+.opt.ok{border-color:var(--ok);background:rgba(31,157,85,.1)}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.ko{border-color:var(--ko);background:rgba(210,59,59,.1)}
+.opt.ko b{background:var(--ko);color:#fff}
+.opt:disabled{cursor:default}
+.exp{margin-top:12px;padding:12px;border-radius:10px;background:rgba(224,102,27,.08);border-left:4px solid var(--o);font-size:.95rem}
+.score{font-size:3rem;font-weight:800;color:var(--o);margin:0}
+.rev{border-top:1px solid var(--bd);padding:12px 0}
+.rev .ans{font-size:.92rem;margin-top:4px}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--ko);font-weight:600}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Socorrista Acuático</h1>
+  <p class="sub">Examen tipo test · preguntas y respuestas aleatorias en cada intento</p>
+
+  <div id="start" class="card">
+    <p><strong>¿Cuántas preguntas quieres?</strong></p>
+    <div class="row" id="nsel"></div>
+    <p style="color:var(--mut);font-size:.9rem;margin-top:14px">Banco total: <span id="total"></span> preguntas de todas las fichas (S.A., Primeros Auxilios y SVB). Verás la corrección al momento.</p>
+    <button class="btn" id="go">Empezar examen</button>
+  </div>
+
+  <div id="quiz" class="card hide">
+    <div class="meta"><span id="pos"></span><span id="pts"></span></div>
+    <div class="bar"><div id="prog"></div></div>
+    <span class="tema" id="tema"></span>
+    <p class="q" id="qt"></p>
+    <div id="opts"></div>
+    <div id="exp" class="exp hide"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="next" disabled="">Siguiente</button></div>
+  </div>
+
+  <div id="end" class="card hide">
+    <p style="margin:0;color:var(--mut)">Tu nota</p>
+    <p class="score" id="nota"></p>
+    <p id="msg"></p>
+    <div class="row"><button class="btn" id="again">Nuevo intento</button><button class="btn sec" id="menu">Cambiar nº de preguntas</button></div>
+    <h3 id="revt" style="margin-top:24px">Preguntas falladas</h3>
+    <div id="rev"></div>
+  </div>
+</div>
+
+<script>
+const B=[
+// F1 S.A.
+["Definición y cualidades","Según la definición, el socorrista acuático es la persona capaz de realizar labores de…","Prevención, rescate y primeros auxilios",["Vigilancia, entrenamiento y docencia","Rescate, transporte en ambulancia y diagnóstico médico","Prevención, limpieza y control de accesos"],"Definición: labores de PREVENCIÓN y RESCATES en el medio acuático y PRIMEROS AUXILIOS a todo tipo de accidentados."],
+["Definición y cualidades","¿Cuál de estas NO aparece dentro de la “preparación física idónea” del socorrista?","Flexibilidad",["Resistencia","Agilidad","Velocidad"],"La preparación física idónea incluye resistencia, fuerza, agilidad y velocidad."],
+["Definición y cualidades","¿Cuál de estos es un VALOR HUMANO del socorrista?","Aceptación de las propias limitaciones",["Velocidad","Dominio del medio acuático","Fuerza"],"Valores humanos: voluntad de servir a los demás, seguridad en sí mismo, aceptación de las propias limitaciones y responsabilidad."],
+["Definición y cualidades","¿Cuál de estas es una de las cuatro cualidades del socorrista?","Técnicas y métodos del salvamento",["Conocimientos de medicina avanzada","Experiencia como nadador federado","Titulación de conductor de ambulancia"],"Las cualidades son: dominio del medio acuático, preparación física idónea, valores humanos y técnicas y métodos del salvamento."],
+["Organización del salvamento","¿Cuál es el orden correcto de la organización del salvamento acuático?","Puesto de salvamento → Estación de reanimación → Transporte → Centro sanitario",["Estación de reanimación → Puesto de salvamento → Transporte → Centro sanitario","Puesto de salvamento → Transporte → Estación de reanimación → Centro sanitario","Transporte → Puesto de salvamento → Estación de reanimación → Centro sanitario"],"1º Puesto de salvamento, 2º Estación de reanimación, 3º Transporte, 4º Centro sanitario."],
+["Organización del salvamento","¿Qué tiempo se asigna al puesto de salvamento?","1 minuto",["5 minutos","10 minutos","20–30 minutos"],"Puesto de salvamento: 1 min."],
+["Organización del salvamento","¿Qué tiempo se asigna a la estación de reanimación?","5 minutos",["1 minuto","15 minutos","20–30 minutos"],"Estación de reanimación: 5 min."],
+["Organización del salvamento","¿Qué tiempo se asigna al transporte?","20–30 minutos",["1 minuto","5 minutos","60 minutos"],"Transporte: 20–30 min."],
+// F2 S.A.
+["Tipos de víctimas","¿Qué tres criterios usa la ficha para clasificar los 8 casos de víctimas?","Consciencia, lesión de columna y disponer o no de material",["Edad, sexo y peso","Profundidad, distancia y oleaje","Consciencia, hemorragia y temperatura del agua"],"Consciente/inconsciente → con/sin lesión de columna → con/sin material."],
+["Tipos de víctimas","Víctima CONSCIENTE, SIN lesión de columna y CON material (caso 1):","Le entrego el material para que se agarre y lo remolco a zona segura",["Espero a la fase de impotencia y la rescato cuerpo a cuerpo","Técnica de pinzamiento usando el material como flotación","Técnica cuerpo a cuerpo utilizando el material"],"Caso 1: entrego el material, se agarra y la remolco a zona segura."],
+["Tipos de víctimas","Víctima CONSCIENTE, SIN lesión de columna y SIN material (caso 2):","Me acerco y la invito a ir a zona segura; si no lo hace, espero a la fase de impotencia y la rescato cuerpo a cuerpo",["Le entrego el material y la remolco","La agarro inmediatamente con técnica de pinzamiento","La remolco con pinzamiento hasta zona segura"],"Caso 2: invitar a acercarse; si no, esperar la “fase de impotencia” y rescate cuerpo a cuerpo."],
+["Tipos de víctimas","Víctima CONSCIENTE, CON lesión de columna y CON material (caso 3):","Le entrego el material, la remolco a zona segura donde se inmoviliza y le indico que no haga movimientos bruscos ni giros",["Rescate cuerpo a cuerpo sin material","Espero a la fase de impotencia y la rescato cuerpo a cuerpo","La saco del agua tirando de los brazos"],"Caso 3: material, remolque, inmovilización en zona segura y nada de movimientos bruscos ni giros."],
+["Tipos de víctimas","Víctima CONSCIENTE, CON lesión de columna y SIN material (caso 4):","Invitarla a acercarse; si no, esperar a la fase de impotencia y rescatarla cuerpo a cuerpo con técnica de inmovilización pinzamiento",["Entregarle material y remolcarla","Rescate cuerpo a cuerpo normal sin inmovilizar","Dejarla flotando hasta que llegue la ambulancia"],"Caso 4: igual que el 2, pero el rescate cuerpo a cuerpo se hace con pinzamiento."],
+["Tipos de víctimas","Víctima INCONSCIENTE, SIN lesión de columna y CON material (caso 5):","Agarrarla con técnica de rescate cuerpo a cuerpo, utilizando el material",["Entregarle el material para que se agarre","Esperar a la fase de impotencia","Técnica de pinzamiento remolcándola"],"Caso 5: rescate cuerpo a cuerpo utilizando el material."],
+["Tipos de víctimas","Víctima INCONSCIENTE, SIN lesión de columna y SIN material (caso 6):","Agarrarla con técnica de rescate cuerpo a cuerpo",["Técnica de pinzamiento con material","Invitarla a ir a zona segura","Esperar a la fase de impotencia"],"Caso 6: rescate cuerpo a cuerpo."],
+["Tipos de víctimas","Víctima INCONSCIENTE, CON lesión de columna y CON material (caso 7):","Técnica de pinzamiento (inmovilización), usando el material de rescate como apoyo a la flotación",["Rescate cuerpo a cuerpo normal con el material","Entregarle el material para que se agarre","Esperar a la fase de impotencia"],"Caso 7: pinzamiento + material como apoyo a la flotación."],
+["Tipos de víctimas","Víctima INCONSCIENTE, CON lesión de columna y SIN material (caso 8):","Técnica de pinzamiento (inmovilización), remolcándola a zona segura",["Rescate cuerpo a cuerpo sin inmovilizar","Invitarla a acercarse a zona segura","Remolcarla tirando del pelo"],"Caso 8: pinzamiento remolcando a zona segura."],
+["Tipos de víctimas","¿En qué tipo de víctima se espera a la “fase de impotencia”?","Consciente y sin material",["Inconsciente con material","Inconsciente sin material","Consciente con material"],"La fase de impotencia se espera en los casos 2 y 4 (conscientes sin material)."],
+// F3 S.A.
+["Materiales de rescate","¿Qué material NO sirve para víctimas inconscientes?","Bolsa de rescate",["Tubo de rescate","Aro salvavidas","Lata de rescate"],"La bolsa de rescate solo asiste a víctimas conscientes."],
+["Materiales de rescate","La bolsa de rescate es especialmente útil para…","Zonas de rompientes o peligrosas para el socorrista",["Víctimas con fractura de columna","Víctimas con alto grado de hipotermia","Rescates de víctimas inconscientes"],"Se usa desde una embarcación o fuera del agua, siempre con apoyo, sobre todo en rompientes o zonas peligrosas."],
+["Materiales de rescate","¿Qué material es “el elemento de rescate por excelencia” e indispensable en la fractura de columna?","Tubo de rescate",["Lata de rescate","Bolsa de rescate","Aro salvavidas"],"El tubo de rescate sirve para todo tipo de víctimas en cualquier lugar."],
+["Materiales de rescate","¿Qué material puede usarse para dar flotación adicional a la camilla?","Tubo de rescate",["Bolsa de rescate","Aro salvavidas","Botón de parada"],"Ventaja del tubo de rescate: flotación adicional a la camilla."],
+["Materiales de rescate","¿Qué material NO permite la asistencia en víctimas con fractura de columna?","Lata de rescate",["Tubo de rescate","Tabla de inmovilización","Ninguno de los materiales de la ficha tiene esa limitación"],"La lata no permite asistencia en fractura de columna y en múltiples asistencias se pierde el control."],
+["Materiales de rescate","¿Cuál es la ventaja de la lata de rescate?","Su diseño facilita el nado hasta la víctima",["Es indispensable en fractura de columna","Sirve para víctimas con hipotermia","Se lanza desde fuera del agua con cuerda"],"Ventaja de la lata: su diseño facilita el nado hasta la víctima."],
+["Materiales de rescate","¿Cuál es el inconveniente del aro salvavidas?","El acercamiento a la víctima es más lento por la mayor resistencia al avance",["No sirve para víctimas inconscientes","No permite asistir fracturas de columna","Requiere mucho entrenamiento y destreza"],"El aro vale para todo tipo de víctimas, pero avanza más lento."],
+["Materiales de rescate","¿Para qué víctimas conscientes NO sirve la bolsa de rescate?","Las que tienen alto grado de hipotermia",["Las que están cerca de la orilla","Las que saben nadar","Las que están en una piscina"],"Inconvenientes de la bolsa: no sirve para inconscientes ni para conscientes con alto grado de hipotermia; requiere entrenamiento."],
+["Materiales de rescate","En el mar, con víctimas conscientes, la lata de rescate puede…","Provocar lesiones si la ola empuja a la víctima contra el material",["Hundirse con facilidad","Romperse por la sal","Atar a la víctima"],"Es uno de los inconvenientes de la lata de rescate."],
+// F4 S.A.
+["Puestos de vigilancia","¿De quién es responsabilidad la ubicación del puesto de socorrista?","Del socorrista",["Del director de la instalación","De los usuarios","Del ayuntamiento"],"“Es responsabilidad del socorrista”: influye directamente en vigilancia y auxilio."],
+["Puestos de vigilancia","La ubicación del puesto debe permitir…","Una buena vigilancia de toda la instalación durante todo el tiempo",["Estar siempre a la sombra","Estar cerca de la entrada","Ver solo la zona más profunda"],"Debe permitir vigilancia de TODA la instalación TODO el tiempo."],
+["Puestos de vigilancia","¿Qué es la ZONA DE PELIGRO?","La zona más profunda de la piscina y la de transición con la menos profunda",["La piscina infantil","Los vestuarios y aseos","Las zonas de ocio infantil"],"Mayor riesgo de accidentes graves: vigilancia continua y extremar la prevención."],
+["Puestos de vigilancia","¿Qué zona incluye la parte menos profunda de las piscinas de adultos y las piscinas infantiles?","Zona de riesgo",["Zona de peligro","Zona neutra","Zona de ocio"],"Zona de riesgo: parte menos profunda de adultos, piscinas infantiles y zonas cercanas con acceso, sobre todo ocio infantil."],
+["Puestos de vigilancia","En la ZONA NEUTRA (accesos, vestuarios, aseos…) el socorrista hace sobre todo…","Prevención a través de la información a los usuarios",["Vigilancia continua","Rescates cuerpo a cuerpo","Control de profundidad"],"Zona neutra: informar para un uso responsable y conductas en emergencias."],
+["Puestos de vigilancia","¿Cuál de estas es una variable del grupo “SALVAMENTO ACUÁTICO”?","Distancia y accesos al botiquín",["Profundidad y caídas","Número de usuarios potenciales y reales","Actividades que se desarrollan"],"Salvamento acuático: nº de socorristas, horarios/relevos, comodidad y adecuación al entorno, distancia al botiquín."],
+["Puestos de vigilancia","“Profundidad y caídas” es una variable del grupo…","Piscina o zona de baño",["Instalación","Salvamento acuático","Usuarios"],"Piscina o zona de baño: forma, profundidad, accesos, riesgos de estructura, ubicación y destino."],
+// F5 S.A.
+["Prevención","¿En qué tres ámbitos se organiza la prevención?","Socorristas, usuarios y zona o instalación",["Socorristas, médicos y policía","Usuarios, padres y colegios","Piscina, playa y parque"],"Prevención: socorristas, usuarios y zona o instalación."],
+["Prevención","¿Cómo se INFORMA a los usuarios?","Con carteles informativos y oralmente",["Solo por redes sociales","Con multas","Mediante exámenes"],"Informar: carteles informativos y oralmente."],
+["Prevención","¿Qué significa EPI?","Equipo de protección individual",["Estación de primeros auxilios integrada","Equipo profesional de intervención","Escala de peligro inmediato"],"Prevención del socorrista: preparación física, conocimientos, EPI y cumplir sus funciones."],
+["Prevención","¿Qué regula la prevención en PLAYAS según la ficha?","Pliego y ordenanzas",["Solo el reglamento de la piscina","El horario de digestión","El código de circulación"],"Piscina o parque: normativa regulada por ley. Playas: pliego, ordenanzas."],
+["Prevención","¿Qué significa la bandera AMARILLA en la playa?","Precaución",["Baño prohibido","Baño libre","Zona sin socorrista"],"Roja: baño prohibido; amarilla: precaución; verde: baño libre."],
+["Prevención","¿Qué significa la bandera ROJA en la playa?","Baño prohibido",["Precaución","Baño libre","Medusas"],"Roja: baño prohibido."],
+["Prevención","Recomendación en playas: ¿cómo debes nadar?","Paralelo a la orilla, sin alejarte",["Perpendicular a la orilla, mar adentro","Siempre buceando","En zonas no vigiladas para evitar gente"],"No te alejes de la orilla; nada paralelo a ella."],
+["Prevención","¿Cuál es una recomendación GENERAL para evitar accidentes?","Conocer la zona de baño y no bañarse solo",["Bucear en fondos desconocidos","Tirarse de golpe al agua","Correr por el borde"],"Generales: conocer la zona, no bañarse solo, mojarse antes, respetar normas y digestión, vigilar niños y ancianos…"],
+["Prevención","¿Cuál de estas es una recomendación en piscinas o parques?","No saltar sin asegurarte de que no hay nadie",["Hundir a los demás para jugar","Correr por el borde","Ignorar al servicio de salvamento"],"Piscinas: no empujar, no saltar sin mirar, no correr, no hundir, cumplir normas."],
+// F6 S.A.
+["Vigilancia","¿Qué frase define la vigilancia?","“Ver todo, todo el tiempo”",["“Actuar primero, pensar después”","“Mirar solo la zona profunda”","“Nadar rápido, rescatar antes”"],"El socorrista debe dominar la situación en todo momento, sin correr riesgos innecesarios."],
+["Vigilancia","Elemento psicológico “vigilar la zona de modo selectivo y excluyente”:","Concentración",["Motivación","Percepción","Atención"],"Concentración: vigilar la zona de modo selectivo y excluyente."],
+["Vigilancia","La PERCEPCIÓN en la vigilancia se basa en…","La visión y la audición",["El olfato y el tacto","La memoria","La fuerza física"],"Percepción de lo que sucede: visión y audición."],
+["Vigilancia","Elemento psicológico “sentirse respetado y valorado”:","Motivación",["Concentración","Intereses y valores","Atención"],"Motivación: sentirse respetado y valorado."],
+["Vigilancia","El factor “condiciones laborales” se resuelve estableciendo…","Sistemas de rotación y descanso para evitar saturación",["Más horas seguidas de vigilancia","Prismáticos y gafas de sol","Más carteles informativos"],"Condiciones laborales: rotación y descanso del servicio."],
+["Vigilancia","¿Cuál es una DESVENTAJA de la vigilancia ESTÁTICA?","El aburrimiento y la somnolencia",["Dar la espalda a una parte del vaso","No estar protegido del sol","No ser fácilmente localizable"],"Estática: ventajas (controlado por bañistas, sombra, control del vaso); desventajas (aburrimiento, somnolencia)."],
+["Vigilancia","La vigilancia DINÁMICA se realiza…","Caminando",["Sentado o de pie sin moverse","Desde una torre fija","Dentro del agua nadando"],"Dinámica: la vigilancia se realiza caminando."],
+["Vigilancia","¿Cuál es una DESVENTAJA de la vigilancia DINÁMICA?","Dar la espalda a una parte del vaso",["El aburrimiento","Estar resguardado del sol","Mayor control del vaso"],"Dinámica: espalda a parte del vaso, sin protección solar, menos localizable, más cansancio."],
+["Vigilancia","¿Cuál es una VENTAJA de la vigilancia DINÁMICA?","Evita la somnolencia",["Te resguarda del sol","Estás siempre localizable","Cansa menos"],"Dinámica: evita aburrimiento y somnolencia, y permite ver de cerca problemas del vaso."],
+// F7 S.A.
+["Control y presteza","Para un buen control de la situación deben estar equilibrados…","Los 3 ámbitos: socorristas, usuarios y zonas o instalaciones",["Solo el socorrista y el supervisor","La fuerza y la velocidad","El agua y el sol"],"Si un ámbito domina sobre los otros, no hay control total."],
+["Control y presteza","¿Qué es la PRESTEZA?","Reducir el tiempo de rescate evitando precipitación y nerviosismo, actuando correcta y eficazmente",["Hacer el rescate lo más rápido posible aunque se cometan errores","Esperar a que llegue la ambulancia","Vigilar toda la instalación"],"Prontitud y brevedad, pero siempre correcta y eficazmente, sin riesgo para la víctima."],
+["Control y presteza","Ejecutar las técnicas de remolque y extracción y, en su caso, los primeros auxilios es…","La actuación",["El diagnóstico","La percepción","La prevención"],"Diagnóstico: valorar y decidir. Actuación: ejecutar remolque, extracción y primeros auxilios."],
+// F8 S.A.
+["Secuencia de actuación","¿Cuál es el orden correcto de la secuencia de actuación?","Percepción → Análisis → Toma de decisión → Ejecución → Evaluación final",["Análisis → Percepción → Ejecución → Toma de decisión → Evaluación","Percepción → Toma de decisión → Análisis → Ejecución → Evaluación","Ejecución → Percepción → Análisis → Toma de decisión → Evaluación"],"1 Percepción del problema, 2 Análisis, 3 Toma de decisión, 4 Ejecución, 5 Evaluación final."],
+["Secuencia de actuación","¿Cuál es la primera fase en producirse y la más importante?","Percepción del problema",["Toma de decisión","Ejecución de las acciones","Evaluación final"],"La percepción (visión + audición) es la primera y la más importante."],
+["Secuencia de actuación","En el ANÁLISIS DE LA SITUACIÓN intervienen…","Memoria, conocimientos y experiencia",["Fuerza, velocidad y resistencia","Material, socorristas y usuarios","Carteles, banderas y señales"],"Se examina y contrasta lo que sucede con memoria, conocimientos y experiencia."],
+["Secuencia de actuación","¿Para qué sirve la EVALUACIÓN FINAL del salvamento?","Corregir deficiencias en el futuro y reforzar los aciertos",["Decidir qué técnica usar","Percibir el problema","Llamar al 112"],"Recapacitar sobre la actuación una vez finalizada."],
+["Secuencia de actuación","¿De qué fase depende el éxito de la intervención según la ficha?","Toma de decisión",["Evaluación final","Percepción del problema","Análisis de la situación"],"Toma de decisión: capacidad trascendental de la que depende el éxito."],
+// F9 S.A.
+["Parques acuáticos","¿Quién es el máximo responsable del parque acuático, del control y entrenamiento del personal de seguridad?","El supervisor",["El coordinador","El socorrista","El personal sanitario"],"Supervisor: máximo responsable, informado de seguridad y de todos los rescates."],
+["Parques acuáticos","¿Quién controla relevos, suplencias, turnos de comida y descansos?","El coordinador",["El supervisor","Los socorristas","Otros profesionales"],"Coordinador: que todos los puestos estén cubiertos."],
+["Parques acuáticos","¿Cuál es un recurso PASIVO para la seguridad?","Marcas de profundidad",["Tubos de rescate","Walkie-talkie","Botón de parada"],"Pasivos: carteles, marcas de profundidad, corcheras, apoyos, silla del socorrista."],
+["Parques acuáticos","¿Cuál es un recurso DE APOYO AL RESCATE?","Tabla de inmovilización",["Corcheras","Señales acústicas","Carteles"],"Apoyo al rescate: aros, tubos, tabla de inmovilización, botón de parada."],
+["Parques acuáticos","¿Cuál es un SISTEMA DE COMUNICACIÓN?","Walkie-talkie",["Silla del socorrista","Aro salvavidas","Marcas de profundidad"],"Comunicación: señales acústicas y visuales, walkie-talkie, teléfonos."],
+["Parques acuáticos","En la PISCINA DE OLAS…","Está prohibido tirarse de cabeza y no se debe sobrepasar la corchera",["Solo pueden entrar niños","No hace falta material de apoyo","Las condiciones son siempre iguales"],"Piscina de olas: prohibido de cabeza, no sobrepasar corchera, condiciones variables, material de apoyo completo."],
+["Parques acuáticos","En el TOBOGÁN CON FLOTANTE se controla, además de altura, posición y coordinación…","El peso",["La edad mínima de 18 años","El tipo de bañador","La temperatura del agua"],"Tobogán con flotante: altura, peso, posición y coordinación."],
+["Parques acuáticos","¿Qué exige especialmente el KAMIKAZE y el tobogán cerrado?","Control total de la salida",["Prohibido de cabeza","Restricciones de edad","Control del peso"],"Kamikaze y tobogán cerrado: altura, posición, coordinación y control total salida."],
+// PA F1
+["Traumatismos","Un traumatismo es una lesión por acciones mecánicas externas…","Sin pérdida de continuidad de la piel (sin salida de sangre al exterior)",["Con salida de sangre al exterior","Producida por calor","Producida por una reacción del sistema inmune"],"Signos: dolor a la palpación, hematoma y posible deformidad, mareo si es en la cabeza."],
+["Traumatismos","¿Qué NO se debe hacer ante un traumatismo?","Aplicar hielo directo o más de 20 minutos",["Tranquilizar","Aplicar frío local","Inmovilizar si hay duda"],"Correcto: tranquilizar, frío local, antiinflamatorios/analgésicos, inmovilizar si duda."],
+["Traumatismos","¿Cuándo NO hay que movilizar a la persona o la zona lesionada?","Si hay fracturas, lesión cervical o inconsciencia",["Si solo hay un pequeño hematoma","Si la persona está tranquila","Nunca hay que evitar moverla"],"No movilizar si fracturas, lesión cervical o inconsciencia."],
+["Traumatismos","¿Cuándo hay que acudir a un centro sanitario ante un traumatismo?","Si hay alteración de la consciencia o dudas/sospechas de fractura",["Siempre que haya dolor leve","Solo si lo pide la víctima","Nunca, basta con frío local"],"Acudir si alteración de la consciencia (RCP) o dudas/sospechas (fracturas…)."],
+// PA F2
+["Heridas y hemorragias","Una herida es…","La pérdida de continuidad de la piel o de las mucosas",["Una lesión sin salida de sangre","Una reacción alérgica","Un golpe sin rotura de piel"],"Comunica las estructuras profundas con el exterior: se observa salida de sangre."],
+["Heridas y hemorragias","La hemorragia por la NARIZ se llama…","Epistaxis",["Otorragia","Hemoptisis","Hematuria"],"Nariz: epistaxis."],
+["Heridas y hemorragias","La hemorragia por el OÍDO se llama…","Otorragia",["Epistaxis","Rectorragia","Metrorragia"],"Oído: otorragia."],
+["Heridas y hemorragias","La sangre expulsada con la TOS se llama…","Hemoptisis",["Hematemesis","Hematuria","Epistaxis"],"Tos: hemoptisis."],
+["Heridas y hemorragias","La sangre en la ORINA se llama…","Hematuria",["Hemoptisis","Otorragia","Rectorragia"],"Orina: hematuria."],
+["Heridas y hemorragias","La hemorragia por la BOCA (vómito) se llama…","Hematemesis",["Hemoptisis","Epistaxis","Metrorragia"],"Boca: hematemesis."],
+["Heridas y hemorragias","¿Con qué se limpia una herida?","Con suero o agua jabonosa",["Con algodón y alcohol","Frotando con una toalla","Con pomada"],"1. Limpieza con suero o agua jabonosa, 2. antiséptico local, 3. apósito si no puede quedar al aire."],
+["Heridas y hemorragias","¿Qué NO se debe hacer con una herida?","Extraer objetos enclavados",["Limpiar con suero","Aplicar antiséptico local","Cubrir con apósito si no puede quedar al aire"],"No: frotar, apósitos circulares apretados, pomadas, algodón y alcohol, extraer objetos enclavados."],
+["Heridas y hemorragias","En una hemorragia en un miembro hay que…","Hacer compresión local/taponamiento y no reemplazar los apósitos",["Quitar el apósito cada vez que se empape","Poner algodón con alcohol","Aplicar pomada"],"Si no cesa, acudir a un centro de salud."],
+// PA F3
+["Convulsiones","Ante una convulsión, ¿qué NO se debe hacer?","Introducir algo en la boca",["Alejar objetos","Controlar la cabeza","Aflojar prendas del cuello"],"No sujetar los movimientos, no meter nada en la boca, no moverlo durante la crisis."],
+["Convulsiones","Ante una convulsión, ¿qué SÍ se debe hacer?","Alejar objetos y controlar la cabeza para evitar traumatismos",["Sujetar fuerte los brazos para pararla","Moverle a otro sitio durante la crisis","Darle agua"],"También: posición lateral de seguridad (si es posible) y aflojar prendas."],
+["Convulsiones","¿Cuál de estos signos se observa en una convulsión?","Babeo o espuma en la boca",["Ronchas en cuello y cara","Ampollas en la piel","Salida de sangre por el oído"],"Se observa: movimientos oculares, babeo/espuma, gruñidos, apretar dientes, contracciones, comportamiento inusual."],
+// PA F4
+["Reacciones alérgicas","Ante una reacción alérgica GRAVE hay que…","Llamar al 112 y prepararse para RCP",["Dar algo de comer","Poner una almohada bajo la cabeza","Esperar a que se pase sola"],"Si reacción alérgica grave: 112 y preparado para RCP."],
+["Reacciones alérgicas","Si la persona tiene problemas para respirar, NO se debe…","Colocar una almohada bajo la cabeza ni darle nada por boca",["Tranquilizarla","Observar signos de empeoramiento","Llamar al 112"],"La almohada podría bloquear las vías aéreas."],
+["Reacciones alérgicas","¿Cuál es un signo típico de reacción alérgica?","Ronchas en cuello y cara",["Piel blanquecina y adormecida","Contracciones musculares","Hematoma con deformidad"],"Signos: ojos rojos y llorosos, picazón, ronchas, salpullidos, congestión nasal."],
+// PA F5
+["Quemaduras","¿Cuánto tiempo se aplica agua sobre una quemadura?","15–20 minutos",["1–2 minutos","5 minutos","Más de una hora"],"Agua 15–20 min y luego vendaje estéril y seco o apósito limpio."],
+["Quemaduras","¿Qué NO se debe aplicar sobre una quemadura?","Ungüentos, mantequilla, cremas o aceites",["Agua","Vendaje estéril y seco","Apósito limpio"],"Tampoco tocar la piel muerta/ampollada ni dar nada por boca si es grave."],
+["Quemaduras","Quemadura que afecta solo a la capa externa de la piel, con dolor, enrojecimiento e hinchazón:","1er grado",["2º grado","3er grado","4º grado"],"1º grado: solo capa externa."],
+["Quemaduras","Quemadura con dolor, enrojecimiento, hinchazón y AMPOLLAS:","2º grado",["1er grado","3er grado","Ninguna, es una alergia"],"2º grado: capa externa y la subyacente."],
+["Quemaduras","Quemadura con piel blanquecina, oscura o quemada que puede estar adormecida:","3er grado",["1er grado","2º grado","Quemadura química leve"],"3º grado: afecta a las capas profundas."],
+["Quemaduras","En una quemadura QUÍMICA…","No se retiran las ampollas, pero sí la ropa impregnada con el producto",["Se retiran las ampollas y la ropa","No se retira nada","Se aplica mantequilla"],"Calor: no retirar ampollas ni ropa adherida. Química: sí retirar la ropa impregnada."],
+["Quemaduras","En una quemadura por CALOR…","No se retiran las ampollas ni la ropa adherida",["Se arranca la ropa pegada","Se revientan las ampollas","Se pone aceite"],"No retirar ampollas ni ropa adherida a la quemadura."],
+// SVB F1
+["Atragantamientos","Ante una OBSTRUCCIÓN INCOMPLETA (tos efectiva) hay que…","Animarle a toser",["Hacer RCP","Dar golpes en la espalda inmediatamente","Darle agua"],"Si la tos es efectiva, se le anima a seguir tosiendo."],
+["Atragantamientos","Obstrucción COMPLETA y la víctima queda INCONSCIENTE:","RCP",["Animarle a toser","Ponerle en posición antishock","Esperar"],"Inconsciente: RCP."],
+["Atragantamientos","En la ficha, se considera LACTANTE a…","Un bebé menor de 1 año",["Un niño menor de 3 años","Un niño menor de 8 años","Cualquier menor de edad"],"Adulto o niño: >1 año. Lactante: <1 año."],
+["Atragantamientos","Una obstrucción COMPLETA se reconoce por…","Una tos inefectiva",["Una tos efectiva","Ronchas en la cara","Fiebre"],"Incompleta = tos efectiva. Completa = tos inefectiva."],
+// SVB F2
+["Cadena de supervivencia","¿Cuál es el PRIMER eslabón de la cadena de supervivencia?","Reconocimiento precoz y pedir ayuda",["RCP precoz","Desfibrilación precoz","Cuidados postresucitación"],"Reconocimiento precoz → RCP precoz → Desfibrilación precoz → Cuidados postresucitación."],
+["Cadena de supervivencia","La RCP precoz sirve, según la cadena de supervivencia…","Para ganar tiempo",["Para reiniciar el corazón","Para restaurar la calidad de vida","Para prevenir la parada"],"RCP: ganar tiempo. Desfibrilación: reiniciar el corazón."],
+["Cadena de supervivencia","La desfibrilación precoz sirve…","Para reiniciar el corazón",["Para ganar tiempo","Para prevenir la parada cardiaca","Para pedir ayuda"],"Desfibrilación precoz: para reiniciar el corazón."],
+["Cadena de supervivencia","¿Cuál es el ÚLTIMO eslabón de la cadena de supervivencia?","Soporte vital avanzado y cuidados post-RCP",["Desfibrilación precoz","RCP realizada por testigos","Llamada de auxilio"],"Cuidados postresucitación: para restaurar la calidad de vida."],
+// SVB F3
+["RCP adulto","¿Qué es lo PRIMERO que se comprueba en el SVB del adulto?","El estado de consciencia: ¿responde?",["Si tiene hemorragias","Si respira","El pulso en la muñeca"],"Primero consciencia; si no responde, se comprueba la respiración."],
+["RCP adulto","Adulto que NO responde y NO respira:","112 y 30 compresiones torácicas + 2 ventilaciones",["Posición lateral de seguridad","15 compresiones + 2 ventilaciones","Posición antishock"],"Ciclos de 30:2."],
+["RCP adulto","Adulto que NO responde pero SÍ respira:","Posición lateral de seguridad",["30 compresiones y 2 ventilaciones","Posición antishock","Dejarle boca arriba sin vigilar"],"Si respira: PLS."],
+["RCP adulto","Adulto que SÍ responde:","Posición antishock y valoración de signos vitales, hemorragias…",["RCP inmediata","5 ventilaciones de rescate","Posición lateral de seguridad sin valorar"],"Si responde: posición antishock y valoración."],
+["RCP adulto","En un adulto AHOGADO o intoxicado por humo o drogas se aplica…","5 ventilaciones de rescate y luego 30 compresiones : 2 ventilaciones",["Solo compresiones sin ventilar","15 compresiones : 2 ventilaciones","Posición antishock"],"Nota de la ficha: 5 ventilaciones de rescate y después 30:2."],
+// SVB F4
+["RCP niños","En niños y lactantes que no respiran, antes de las compresiones se dan…","5 ventilaciones de rescate",["2 ventilaciones","10 compresiones","Golpes en la espalda"],"Ficha F4 SVB: 5 ventilaciones de rescate y luego 30:2."],
+["RCP niños","Las personas que trabajan con niños de manera habitual aplicarán…","5 ventilaciones de rescate y 15 compresiones : 2 ventilaciones",["30 compresiones : 2 ventilaciones sin ventilaciones de rescate","Solo compresiones","15 ventilaciones : 2 compresiones"],"Nota de la ficha F4 SVB."],
+// SVB F5
+["Sistema de emergencias","El 112 es…","Teléfono de emergencias de atención permanente, en varios idiomas, en toda España y Europa",["Solo para la policía en España","Solo para incendios","Un teléfono de información turística"],"Atiende emergencia sanitaria, incendios y salvamento, seguridad ciudadana y protección civil."],
+["Sistema de emergencias","¿Cuál de estos servicios NO aparece entre los que coordina el 112 en la ficha?","Atención al cliente de la piscina",["Emergencia sanitaria","Extinción de incendios y salvamento","Protección civil"],"Servicios: emergencia sanitaria, extinción de incendios y salvamento, seguridad ciudadana, protección civil."],
+["Sistema de emergencias","¿Cuál de estos datos SÍ hay que dar al llamar al 112?","Cuántas personas hay y en qué estado",["El número de socio de la piscina","El precio de la entrada","El nombre del socorrista jefe"],"¿Qué sucede? ¿Dónde? ¿Cuántas personas y estado? ¿Riesgos añadidos? ¿Cuándo colgar?"],
+["Sistema de emergencias","Ante un accidente, ¿qué significa la conducta P.A.S.?","Proteger, Avisar, Socorrer",["Parar, Analizar, Salvar","Prevenir, Atender, Salir","Pedir, Ayudar, Sacar"],"Ante un accidente: Protege, Avisa, Socorre."],
+];
+
+const LET="ABCD";
+const NOPTS=[10,20,30,"Todas"];
+let nSel=20, set=[], i=0, ok=0, fails=[];
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+
+$("total").textContent=B.length;
+NOPTS.forEach(n=>{const b=document.createElement("button");b.className="chip"+(n===nSel?" on":"");b.textContent=n;b.onclick=()=>{nSel=n;[...$("nsel").children].forEach(c=>c.classList.remove("on"));b.classList.add("on")};$("nsel").appendChild(b)});
+
+function start(){
+  const n=nSel==="Todas"?B.length:Math.min(nSel,B.length);
+  set=shuf(B).slice(0,n).map(([t,q,a,w,e])=>({t,q,e,a,opts:shuf([a,...w])}));
+  i=0;ok=0;fails=[];
+  $("start").classList.add("hide");$("end").classList.add("hide");$("quiz").classList.remove("hide");
+  show();
+}
+function show(){
+  const it=set[i];
+  $("pos").textContent=`Pregunta ${i+1} de ${set.length}`;
+  $("pts").textContent=`Aciertos: ${ok}`;
+  $("prog").style.width=(i/set.length*100)+"%";
+  $("tema").textContent=it.t;$("qt").textContent=it.q;
+  $("exp").classList.add("hide");$("next").disabled=true;
+  $("next").textContent=i===set.length-1?"Ver resultado":"Siguiente";
+  const box=$("opts");box.innerHTML="";
+  it.opts.forEach((o,k)=>{
+    const b=document.createElement("button");b.className="opt";
+    b.innerHTML=`<b>${LET[k]}</b><span></span>`;b.querySelector("span").textContent=o;
+    b.onclick=()=>pick(b,o);box.appendChild(b);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function pick(btn,o){
+  const it=set[i];const btns=[...$("opts").children];
+  btns.forEach(b=>{b.disabled=true;if(b.querySelector("span").textContent===it.a)b.classList.add("ok")});
+  if(o===it.a){ok++}else{btn.classList.add("ko");fails.push({...it,yours:o})}
+  $("pts").textContent=`Aciertos: ${ok}`;
+  $("exp").innerHTML=(o===it.a?"<span class='good'>✔ Correcto.</span> ":"<span class='bad'>✘ Incorrecto.</span> ");
+  $("exp").appendChild(document.createTextNode(it.e));
+  $("exp").classList.remove("hide");$("next").disabled=false;
+}
+function next(){ i++; if(i<set.length) show(); else end(); }
+function end(){
+  $("quiz").classList.add("hide");$("end").classList.remove("hide");
+  const nota=(ok/set.length*10);
+  $("nota").textContent=nota.toFixed(1).replace(".",",")+" / 10";
+  $("msg").textContent=`${ok} aciertos de ${set.length}. `+(nota>=9?"¡Excelente, lo dominas!":nota>=7?"Muy bien, repasa los fallos.":nota>=5?"Aprobado, pero conviene repasar.":"Toca repasar las fichas e intentarlo de nuevo.");
+  const r=$("rev");r.innerHTML="";
+  $("revt").textContent=fails.length?`Preguntas falladas (${fails.length})`:"¡Sin fallos! 🎉";
+  fails.forEach(f=>{
+    const d=document.createElement("div");d.className="rev";
+    d.innerHTML=`<span class="tema"></span><div style="font-weight:600"></div><div class="ans bad"></div><div class="ans good"></div>`;
+    d.children[0].textContent=f.t;d.children[1].textContent=f.q;
+    d.children[2].textContent="Tu respuesta: "+f.yours;d.children[3].textContent="Correcta: "+f.a;
+    r.appendChild(d);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("go").onclick=start;$("next").onclick=next;$("again").onclick=start;
+$("menu").onclick=()=>{$("end").classList.add("hide");$("start").classList.remove("hide")};
+</script>
+
+
+</body></html>
